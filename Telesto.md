@@ -32,6 +32,8 @@ then does the `offset` field index into the region that record names.
 | `0x40060002` | `0x1F000 + offset` | Event log |
 | `0x40010000` | `0x0D000 + offset`, max `0x3000` | Crash log |
 | `0x4002xxxx` | `0x20000 + index * 0x1000` | Collections |
+| `0x4000xxxx` | `0x12000 + offset` | Application data store |
+| `0x40030006` | — | Platform versions. Reads back hardware and firmware version |
 | below `0x40000000` | `address + offset` | Raw |
 
 This trips people up in a specific and expensive way: **the valid flag that decides
@@ -45,6 +47,15 @@ Two more consequences worth knowing:
   overwrite its own recovery image.
 - The **raw window** at `0x40060001` reaches physical offset 0 from either firmware, and
   it performs no bounds checking.
+
+### Never write here
+
+The failsafe is the only automatic way back, and **three** different records reach it, so
+a tool has to block all three, not one:
+
+- `0x40050000`, which exists only in the application's table and ignores the offset.
+- `0x40060001` with an offset below `0x4B80`, the raw window, which is unchecked.
+- Anything below `0x40000000`, which the table treats as a raw physical address.
 
 ## Sizes
 
@@ -73,6 +84,11 @@ What raw Telesto is genuinely good for is the small, surgical write. Sending a r
 official firmware into failsafe is exactly that: `0x00` into the valid flag at record
 `0x40060000` offset 2, one byte, followed by a reset. Read the byte back before
 resetting; if it did not change, resetting achieves nothing.
+
+Note that this is a one-way shortcut. Writing to flash can only clear bits, so turning
+`0xAA` into `0x00` needs no erase, while putting `0xAA` back does. That is why undoing it
+is not a one-byte write: restoring means erasing the sector and rewriting the whole
+image.
 
 ## Resetting the ring
 

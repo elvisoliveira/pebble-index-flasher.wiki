@@ -8,6 +8,24 @@ its own.
 The flasher does not restore factory firmware, by design. It installs the CFW and it can
 send a ring back to failsafe; the official app takes it from there.
 
+Failsafe is also a state the system expects rather than an exotic failure. It is what an
+interrupted firmware update leaves behind, and the official app names it as such
+internally, handles it in the background and shows it in its interface.
+
+## Telling failsafe from a healthy ring
+
+Both advertise under the **same name**, so the name proves nothing. Three ways to tell
+them apart, in order of reliability:
+
+1. **The fingerprint in the advertisement.** This is what the official app uses, and it
+   needs no connection.
+2. **The Bluetooth address changes** when a ring enters failsafe. Useful as a signal, but
+   never match a ring by a fixed address, since it moves exactly when it matters.
+3. **The button goes inert.** The application firmware arms the button and its press
+   counter moves in the advertisement; the failsafe does not arm it at all.
+
+A ring in failsafe also **cannot be paired**, only recovered.
+
 ## What actually happens
 
 The official app scans continuously, and it enables its sync job as soon as it sees a
