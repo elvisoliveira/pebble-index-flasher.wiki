@@ -24,6 +24,25 @@ That rules out writing firmware with hand-rolled memory operations. The practica
 consequence: to install anything, you have to make the official library run **its** flow
 with **your** image.
 
+## The ring has to be in failsafe
+
+An image is only accepted while the ring is in **failsafe**. That shapes the whole
+flow, and the flasher's interface follows it: it reads the ring's state from its
+advertisement and offers the one action that state allows.
+
+| Ring state | Action offered |
+|---|---|
+| Official firmware | Enter failsafe |
+| Failsafe | Flash the CFW |
+| CFW | Enter failsafe |
+
+Getting there differs depending on where you start:
+
+- **From official firmware**, over [Telesto](Telesto): write `0x00` to the valid flag,
+  record `0x40060000` offset 2, then reset. One byte. The flasher reads the flag back
+  before resetting and aborts if it did not change.
+- **From the CFW**, over its own control point, or with five quick clicks on the ring.
+
 ## How the flasher does it
 
 The library decides what to install by asking an update delegate. That is the seam.
@@ -47,6 +66,10 @@ CFW written without replacing the delegate gets overwritten with factory firmwar
 shortly after it is installed.
 
 ## Two details that cost time
+
+**The version you claim matters.** The library only installs what it considers newer,
+so the flasher offers the image as version 99.0. That guarantees the update always
+proceeds.
 
 **Serve the image once.** If the delegate reports a version that is always higher than
 the ring's, it will keep offering the same update forever and the ring re-flashes in a

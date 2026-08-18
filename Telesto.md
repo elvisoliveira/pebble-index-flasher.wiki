@@ -69,6 +69,11 @@ Writing firmware needs the streaming transport that the production update flow s
 which a raw operation never starts. See
 [How firmware gets onto the ring](How-firmware-gets-onto-the-ring).
 
+What raw Telesto is genuinely good for is the small, surgical write. Sending a ring from
+official firmware into failsafe is exactly that: `0x00` into the valid flag at record
+`0x40060000` offset 2, one byte, followed by a reset. Read the byte back before
+resetting; if it did not change, resetting achieves nothing.
+
 ## Resetting the ring
 
 Reset lives outside Telesto. It is a separate operation, type `0xc`, exposed as
