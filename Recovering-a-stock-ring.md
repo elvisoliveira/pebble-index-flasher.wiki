@@ -26,6 +26,9 @@ them apart, in order of reliability:
 
 A ring in failsafe also **cannot be paired**, only recovered.
 
+The exact fields, with captured advertisements of all three firmwares, are in
+[Telling the firmware apart](Telling-the-firmware-apart).
+
 ## What actually happens
 
 The official app scans continuously, and it enables its sync job as soon as it sees a
